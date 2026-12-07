@@ -398,3 +398,91 @@ After install/update:
 ---
 
 If you want this guide split into separate files later (Install, Voice, Automation, Troubleshooting), you can keep this `DOCS.md` as the master index and link each specialized document from it.
+## Assist source context (opt-in)
+
+When a satellite request falls through to the OpenClaw conversation agent, the
+utterance alone (for example, "play music") may not identify its intended player.
+The optional **Include current Assist source** setting adds a compact JSON block
+to the system context, separate from the unchanged user utterance. It contains
+the registered device, satellite and effective area of the **current request**.
+It is independent of **Include exposed entities context** and its size policy,
+so clearing/truncating the broad entity inventory does not remove source data.
+It does not change session keys, conversation history or tool execution.
+
+Enable it in **Settings → Devices & services → OpenClaw → Configure**.
+The default is **off**, including for existing entries. If you send requests to
+an external backend, enabling this shares source IDs, device/area names and the
+configured target states with that backend. No coordinates, IP addresses,
+credentials or user identifiers are added by this feature.
+
+### Optional per-source defaults
+
+A microphone and its playback entity can belong to different HA devices (for
+example, an ESPHome source player wrapped by a music integration). Do not guess
+that all players in one room are interchangeable. Optionally enter an object in
+**Optional area-bound targets by source device**:
+
+```json
+{
+  "source-device-id": {
+    "area_id": "living_room",
+    "targets": {
+      "music_player": "media_player.living_room_music",
+      "video_shortcut": "script.living_room_video"
+    }
+  }
+}
+```
+
+Replace these fictional IDs with your own HA device ID, area ID and entity IDs.
+The `targets` keys are semantic labels, not executable commands. There are no
+hardcoded rooms, brands, providers, scripts or application-specific service
+arguments. Use `{}` to forward provenance without any target defaults. Defaults
+are hints for the agent, **not an authorization mechanism** or a guarantee that
+an action will succeed. Existing exposure/tool/agent permissions still apply.
+To include a default, the entity must exist, not be disabled and be exposed to
+Assist. An unavailable target is reported as unavailable; it is not silently
+replaced with another player. Moving the source to another area disables its
+old defaults until you update the expected `area_id`.
+
+Example block for a correctly registered request (illustrative IDs):
+
+```json
+{
+  "schema": "home_assistant.assist_source.v1",
+  "source_verified": true,
+  "source": {
+    "device_id": "source-device-id",
+    "device_name": "Living room microphone",
+    "satellite_id": "assist_satellite.living_room",
+    "area_id": "living_room",
+    "area_name": "Living room"
+  },
+  "default_targets": {
+    "music_player": {
+      "entity_id": "media_player.living_room_music",
+      "state": "idle"
+    }
+  }
+}
+```
+
+`source_verified` means the request IDs resolve consistently in HA registries.
+It is **not** cryptographic attestation of the physical microphone and does not
+identify the person speaking. Missing, unknown, disabled or contradictory source
+IDs yield `source_verified: false`, `source: null` and no defaults. Entity-level
+area overrides take precedence over the device area. If several satellites
+belong to a device, the satellite ID is not guessed. A request without source
+context never borrows the previous request's room or another device's target.
+
+The prompt tells the agent to prefer a user's explicitly named target, use an
+unambiguous matching default without asking the same target question again, and
+treat JSON names/labels as data rather than instructions. The agent still needs
+to know the appropriate HA service and any script-specific fields. This feature
+does not execute the JSON or enforce a specific model's behavior.
+
+The schema is model-independent and uses the existing system-message transport:
+any configured backend/model that consumes that context can use it. This PR only
+wires it into **this integration's Assist agent**; it does not automatically add
+source forwarding to other HA conversation integrations or their chat cards.
+It does not implement native streaming or reduce model generation latency.
