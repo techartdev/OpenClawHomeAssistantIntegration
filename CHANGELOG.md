@@ -2,6 +2,14 @@
 
 All notable changes to the OpenClaw Home Assistant Integration will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Optional model-independent JSON context for the current Assist source, with
+  registry-validated device/satellite/area and configurable area-bound target
+  hints. Disabled by default; target exposure and existing session behavior are
+  preserved. No application-specific devices or script arguments are hardcoded.
+
 ## [0.1.65] - 2026-09-26
 
 ### Added

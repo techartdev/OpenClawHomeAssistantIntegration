@@ -25,7 +25,9 @@
     },
     "error": {
       "cannot_connect": "Cannot connect to the OpenClaw gateway. Ensure the addon is running.",
-      "invalid_auth": "Invalid gateway token. Check your OpenClaw configuration.",      "ssl_error": "SSL certificate verification failed. If using self-signed certificates (e.g. lan_https mode), uncheck 'Verify SSL certificate' or use automatic discovery.",      "openai_api_disabled": "The gateway returned an unexpected response — the OpenAI-compatible API is likely disabled. In the OpenClaw addon settings enable 'enable_openai_api', restart the addon, and try again.",
+      "invalid_auth": "Invalid gateway token. Check your OpenClaw configuration.",
+      "ssl_error": "SSL certificate verification failed. If using self-signed certificates (e.g. lan_https mode), uncheck 'Verify SSL certificate' or use automatic discovery.",
+      "openai_api_disabled": "The gateway returned an unexpected response — the OpenAI-compatible API is likely disabled. In the OpenClaw addon settings enable 'enable_openai_api', restart the addon, and try again.",
       "unknown": "An unexpected error occurred."
     },
     "abort": {
@@ -50,9 +52,14 @@
           "allow_brave_webspeech": "Allow Web Speech in Brave (experimental)",
           "voice_provider": "Voice input provider (browser or HA STT)",
           "browser_voice_language": "Browser voice language",
-          "thinking_timeout": "Response timeout (seconds)"
+          "thinking_timeout": "Response timeout (seconds)",
+          "include_assist_source": "Include current Assist source (device, satellite and room)",
+          "assist_source_targets": "Optional area-bound targets by source device (JSON object)"
         }
       }
+    },
+    "error": {
+      "invalid_assist_source_targets": "Use a device-ID keyed object: each entry needs area_id and a targets object mapping role names to entity IDs (see documentation)."
     }
   },
   "entity": {

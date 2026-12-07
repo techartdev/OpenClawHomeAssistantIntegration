@@ -37,6 +37,13 @@ OpenClaw is a Home Assistant custom integration that connects your HA instance t
 
 ---
 
+## Assist source context
+
+An optional [Assist source context](DOCS.md#assist-source-context-opt-in) setting
+forwards per-request device/satellite/room metadata as JSON. Optional area-bound
+default targets avoid ambiguous "which player?" follow-ups without hardcoded
+household mappings. It is off by default and respects target exposure rules.
+
 ## Requirements
 
 - Home Assistant Core `2025.1.0+` (declared minimum)

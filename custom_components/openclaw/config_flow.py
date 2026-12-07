@@ -29,7 +29,9 @@ except ImportError:
     OptionsFlowWithReload = OptionsFlow
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers import selector
 
+from .assist_source import validate_source_targets
 from .api import OpenClawApiClient, OpenClawApiError, OpenClawAuthError, OpenClawConnectionError
 from .const import (
     ADDON_CONFIGS_ROOT,
@@ -47,6 +49,8 @@ from .const import (
     CONF_CONTEXT_STRATEGY,
     CONF_ENABLE_TOOL_CALLS,
     CONF_INCLUDE_EXPOSED_CONTEXT,
+    CONF_INCLUDE_ASSIST_SOURCE,
+    CONF_ASSIST_SOURCE_TARGETS,
     CONF_WAKE_WORD,
     CONF_WAKE_WORD_ENABLED,
     CONF_VOICE_AGENT_ID,
@@ -65,6 +69,7 @@ from .const import (
     DEFAULT_CONTEXT_STRATEGY,
     DEFAULT_ENABLE_TOOL_CALLS,
     DEFAULT_INCLUDE_EXPOSED_CONTEXT,
+    DEFAULT_INCLUDE_ASSIST_SOURCE,
     DEFAULT_WAKE_WORD,
     DEFAULT_WAKE_WORD_ENABLED,
     DEFAULT_ALLOW_BRAVE_WEBSPEECH,
@@ -456,10 +461,16 @@ class OpenClawOptionsFlow(OptionsFlowWithReload):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Manage integration options."""
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            try:
+                validate_source_targets(user_input.get(CONF_ASSIST_SOURCE_TARGETS, {}))
+            except ValueError:
+                errors[CONF_ASSIST_SOURCE_TARGETS] = "invalid_assist_source_targets"
+            else:
+                return self.async_create_entry(title="", data=user_input)
 
-        options = self._config_entry.options
+        options = user_input if user_input is not None else self._config_entry.options
         selected_provider = options.get(CONF_VOICE_PROVIDER, DEFAULT_VOICE_PROVIDER)
 
         schema: dict[Any, Any] = {
@@ -491,6 +502,14 @@ class OpenClawOptionsFlow(OptionsFlowWithReload):
                     DEFAULT_INCLUDE_EXPOSED_CONTEXT,
                 ),
             ): bool,
+            vol.Optional(
+                CONF_INCLUDE_ASSIST_SOURCE,
+                default=options.get(CONF_INCLUDE_ASSIST_SOURCE, DEFAULT_INCLUDE_ASSIST_SOURCE),
+            ): bool,
+            vol.Optional(
+                CONF_ASSIST_SOURCE_TARGETS,
+                default=options.get(CONF_ASSIST_SOURCE_TARGETS, {}),
+            ): selector.ObjectSelector(),
             vol.Optional(
                 CONF_CONTEXT_MAX_CHARS,
                 default=options.get(
@@ -557,4 +576,4 @@ class OpenClawOptionsFlow(OptionsFlowWithReload):
                 )
             ] = vol.In(BROWSER_VOICE_LANGUAGES)
 
-        return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(schema), errors=errors)

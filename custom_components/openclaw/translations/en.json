@@ -52,9 +52,14 @@
           "allow_brave_webspeech": "Allow Web Speech in Brave (experimental)",
           "voice_provider": "Voice input provider (browser or HA STT)",
           "browser_voice_language": "Browser voice language",
-          "thinking_timeout": "Response timeout (seconds)"
+          "thinking_timeout": "Response timeout (seconds)",
+          "include_assist_source": "Include current Assist source (device, satellite and room)",
+          "assist_source_targets": "Optional area-bound targets by source device (JSON object)"
         }
       }
+    },
+    "error": {
+      "invalid_assist_source_targets": "Use a device-ID keyed object: each entry needs area_id and a targets object mapping role names to entity IDs (see documentation)."
     }
   },
   "entity": {

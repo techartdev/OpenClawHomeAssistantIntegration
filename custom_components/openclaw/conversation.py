@@ -24,12 +24,15 @@ from .const import (
     ATTR_SESSION_ID,
     ATTR_TIMESTAMP,
     CONF_ASSIST_SESSION_ID,
+    CONF_INCLUDE_ASSIST_SOURCE,
+    CONF_ASSIST_SOURCE_TARGETS,
     CONF_AGENT_ID,
     CONF_CONTEXT_MAX_CHARS,
     CONF_CONTEXT_STRATEGY,
     CONF_INCLUDE_EXPOSED_CONTEXT,
     CONF_VOICE_AGENT_ID,
     DEFAULT_ASSIST_SESSION_ID,
+    DEFAULT_INCLUDE_ASSIST_SOURCE,
     DEFAULT_AGENT_ID,
     DEFAULT_CONTEXT_MAX_CHARS,
     DEFAULT_CONTEXT_STRATEGY,
@@ -38,6 +41,7 @@ from .const import (
     DOMAIN,
     EVENT_MESSAGE_RECEIVED,
 )
+from .assist_source import build_assist_source_context
 from .coordinator import OpenClawCoordinator
 from .exposure import apply_context_policy, build_exposed_entities_context
 from .helpers import extract_text_recursive, scope_agent_session_id
@@ -164,8 +168,15 @@ class OpenClawConversationAgent(conversation.AbstractConversationAgent):
         )
         exposed_context = apply_context_policy(raw_context, max_chars, strategy)
         extra_system_prompt = getattr(user_input, "extra_system_prompt", None)
+        source_context = (
+            build_assist_source_context(
+                self.hass, user_input, options.get(CONF_ASSIST_SOURCE_TARGETS, {})
+            )
+            if options.get(CONF_INCLUDE_ASSIST_SOURCE, DEFAULT_INCLUDE_ASSIST_SOURCE)
+            else None
+        )
         system_prompt = "\n\n".join(
-            part for part in (exposed_context, extra_system_prompt) if part
+            part for part in (exposed_context, extra_system_prompt, source_context) if part
         ) or None
 
         try:
